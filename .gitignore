@@ -1,0 +1,13 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.env
+*.pt
+*.bin
+*.safetensors
+hf-cache/
+.DS_Store
+kout-full/
+kout-cpu/

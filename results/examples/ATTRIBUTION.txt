@@ -1,0 +1,3 @@
+The four JPEG files in this folder are from the dataset Divya52/indian-gst-invoices
+(https://huggingface.co/datasets/Divya52/indian-gst-invoices), licensed CC BY 4.0.
+They are synthetic GST invoices, not photographs of real businesses' bills.
