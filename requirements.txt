@@ -1,5 +1,6 @@
-# Scoring and charts for the reported run. The Kaggle session used
-# Python 3.13.16, PyTorch 2.11.0+cu130, and Transformers 5.17.0 (Xiaomi).
-# Install a CUDA build of torch separately if you want to rerun run.py.
+# CPU scoring and charts
 pillow
 matplotlib
+# GPU inference (install a CUDA-compatible torch build as appropriate)
+torch
+transformers==5.17.0

@@ -1,10 +1,8 @@
 # Charts from results/summary.json + raw outputs. Usage: .venv/bin/python charts.py <kout_dir> <results_dir>
-import json, sys, textwrap, os, glob
+import json, sys
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib import font_manager
-from PIL import Image
 
 K, R = sys.argv[1], sys.argv[2]
 S = json.load(open(f"{R}/summary.json"))["results"]
@@ -15,19 +13,6 @@ SYSTEMS = [("tesseract:doc", "Tesseract 5 (full text)", "f"), ("xiaomi:doc", "Xi
 SYSTEMS = [s for s in SYSTEMS if s[0] in S]
 COLORS = ["#8c8c8c", "#e8710a", "#1a73e8", "#b04a00", "#0b3d91"]
 FIELDS = ["invoice_number", "invoice_date", "supplier_gstin", "grand_total"]
-
-def _caption_font(size):
-    candidates = [
-        "/usr/share/fonts/truetype/sand-box/google/Mukta/Mukta-Regular.ttf",
-        "/usr/share/fonts/truetype/sand-box/google/Noto Sans Devanagari/NotoSansDevanagari-VariableFont_wdth,wght.ttf",
-        "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf",
-    ]
-    for path in candidates:
-        if os.path.exists(path):
-            return font_manager.FontProperties(fname=path, size=size)
-    return font_manager.FontProperties(family="DejaVu Sans", size=size)
-
-
 
 def core(d, kind):
     # mean of the 4 core fields that every model/mode is scored on
@@ -57,46 +42,6 @@ fig.text(0.01, 0.01, "Synthetic Indian GST invoices (Divya52/indian-gst-invoices
 plt.tight_layout(rect=(0, 0.03, 1, 1))
 plt.savefig(f"{R}/field_accuracy_by_layout.png", dpi=150)
 print("saved chart")
-
-# ---- hard-example grid ----
-meta = {m["id"]: m for m in json.load(open(f"{K}/sample_meta.json"))}
-raw = {}
-for path in sorted(glob.glob(f"{K}/raw_*.jsonl")):
-    for l in open(path):
-        x = json.loads(l)
-        raw[(x["model"], x["id"], x["task"])] = x
-picks = json.loads(sys.argv[3]) if len(sys.argv) > 3 else None
-if not picks:
-    hard = [i for i, m in meta.items() if m["config"] == "synthetic" and m["layout"] in ("handwritten", "thermal") and m["level"] == "photo"]
-    picks = sorted(hard)[:3] + [sorted(i for i, m in meta.items() if m["config"] == "regional")[0]]
-fig, axes = plt.subplots(2, 4, figsize=(18, 11), gridspec_kw={"height_ratios": [1.3, 1]})
-for c, pid in enumerate(picks[:4]):
-    m = meta[pid]; L = json.loads(m["label"])
-    path = f"{K}/imgs/{pid}.jpg"
-    try:
-        axes[0, c].imshow(Image.open(path))
-    except Exception:
-        axes[0, c].text(0.5, 0.5, "image not saved", ha="center")
-    axes[0, c].set_title(f"{pid}: {m['layout']} / {m['level']}" + (" / Hindi" if m["config"] == "regional" else ""), fontsize=9)
-    axes[0, c].axis("off")
-    gt = f"GT: inv {L['invoice_number']} | {L['invoice_date']} | sup {L['supplier']['gstin']} | total {L['totals']['grand_total']}"
-    lines = [gt, ""]
-    k = raw.get(("xiaomi", pid, "kie"))
-    if k:
-        lines.append("Xiaomi KIE: " + k["text"].replace("\n", " ")[:260])
-    k = raw.get(("minicpm", pid, "kie"))
-    if k:
-        lines.append("MiniCPM KIE: " + k["text"].replace("\n", " ")[:260])
-    t = raw.get(("tesseract", pid, "doc"))
-    if t:
-        lines.append("Tesseract (first 200 chars): " + " ".join(t["text"].split())[:200])
-    axes[1, c].axis("off")
-    font = _caption_font(7.5)
-    axes[1, c].text(0, 1, "\n".join(textwrap.fill(s, 52) for s in lines), va="top", fontproperties=font)
-plt.tight_layout()
-plt.savefig(f"{R}/hard_examples_grid.png", dpi=110)
-print("saved grid", picks)
-
 
 # ---- overall field accuracy: synthetic vs Hindi ----
 FIELD_LABELS = [

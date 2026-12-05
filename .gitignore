@@ -11,3 +11,6 @@ hf-cache/
 .DS_Store
 kout-full/
 kout-cpu/
+# Locally downloaded invoice images and generated runs
+imgs/
+outputs/
